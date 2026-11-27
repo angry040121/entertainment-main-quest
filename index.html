@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>你的人生主线任务测试</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+:root{
+  --bg:#f3f4f8; --paper:#fbfbfe; --card:#ffffff;
+  --ink:#2a2d38; --soft:#5c6070; --faint:#9aa0b0;
+  --indigo:#6a78c9; --indigo-deep:#46529a; --indigo-soft:#e8ebf6;
+  --gold:#d9a85f; --gold-soft:#f7ecd8;
+  --line:#e4e7f0; --radius:24px; --shadow:0 12px 34px rgba(70,80,140,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(1100px 680px at 85% -10%, rgba(217,168,95,.16), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(106,120,201,.16), transparent 55%),
+    var(--bg);
+  color:var(--ink); min-height:100vh; line-height:1.6;
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px;}
+.view{display:none;animation:fadeIn .45s ease both;}
+.view.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+#home{min-height:100vh;padding:40px 0;}
+#home.active{display:flex;flex-direction:column;justify-content:center;}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:42px 30px 34px;position:relative;overflow:hidden;}
+.hero .blob{position:absolute;width:180px;height:180px;border-radius:50%;filter:blur(10px);opacity:.5;}
+.hero .blob.b1{background:var(--indigo-soft);top:-60px;right:-50px;}
+.hero .blob.b2{background:var(--gold-soft);bottom:-70px;left:-60px;}
+.hero .inner{position:relative;}
+.hero .kicker{letter-spacing:.3em;font-size:12px;color:var(--gold);margin-bottom:18px;}
+.hero h1{font-weight:900;font-size:30px;line-height:1.4;margin-bottom:16px;}
+.hero h1 .hl{color:var(--indigo-deep);}
+.hero p.desc{color:var(--soft);font-size:15px;margin-bottom:26px;}
+.tag-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px;}
+.tag{font-size:13px;color:var(--indigo-deep);background:var(--indigo-soft);border-radius:999px;padding:6px 14px;}
+.meta-row{display:flex;gap:18px;padding:16px 0 26px;border-top:1px dashed var(--line);}
+.meta-row .m{flex:1;text-align:center;}
+.meta-row .m b{display:block;font-size:22px;color:var(--indigo-deep);}
+.meta-row .m span{font-size:12px;color:var(--faint);}
+.btn{display:block;width:100%;border:none;cursor:pointer;font-family:inherit;font-size:17px;font-weight:700;letter-spacing:.14em;color:#fff;background:linear-gradient(135deg,var(--indigo),var(--indigo-deep));padding:17px 20px;border-radius:18px;box-shadow:0 12px 24px rgba(70,82,154,.3);transition:transform .18s ease,box-shadow .18s ease;}
+.btn:active{transform:translateY(2px);}
+.btn.ghost{background:transparent;color:var(--indigo-deep);border:1.5px solid var(--indigo);box-shadow:none;margin-top:14px;}
+.disclaimer{margin-top:22px;text-align:center;font-size:12px;color:var(--faint);}
+
+#quiz{padding:28px 0 40px;}
+.quiz-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.quiz-head .step{font-size:14px;color:var(--soft);white-space:nowrap;font-weight:500;}
+.progress{flex:1;height:9px;background:#e7e9f2;border-radius:999px;overflow:hidden;}
+.progress i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--indigo));transition:width .4s ease;}
+.q-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 24px 24px;margin-top:10px;}
+.q-index{font-size:12px;letter-spacing:.25em;color:var(--gold);margin-bottom:12px;}
+.q-title{font-size:21px;font-weight:700;line-height:1.55;margin-bottom:24px;}
+.opts{display:flex;flex-direction:column;gap:14px;}
+.opt{display:flex;gap:14px;align-items:flex-start;cursor:pointer;border:1.5px solid var(--line);border-radius:18px;padding:16px;background:var(--paper);transition:all .18s ease;}
+.opt:hover{border-color:var(--indigo);}
+.opt .badge{flex:0 0 30px;height:30px;border-radius:10px;background:#eceef6;color:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;}
+.opt .txt{font-size:15.5px;color:var(--ink);}
+.opt.selected{border-color:var(--indigo);background:var(--indigo-soft);}
+.opt.selected .badge{background:var(--indigo);color:#fff;}
+.quiz-foot{display:flex;gap:12px;margin-top:22px;}
+.quiz-foot .btn{flex:1;}
+.btn-back{flex:0 0 48px;border:1.5px solid var(--line);background:var(--card);border-radius:18px;color:var(--soft);font-size:18px;cursor:pointer;}
+.q-card.enter{animation:qIn .38s ease both;}
+@keyframes qIn{from{opacity:0;transform:translateX(26px);}to{opacity:1;transform:translateX(0);}}
+
+#result{padding:30px 0 50px;}
+.result-card{background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;}
+.result-banner{padding:40px 26px 30px;text-align:center;color:#fff;}
+.result-banner .r-kicker{letter-spacing:.28em;font-size:12px;opacity:.9;margin-bottom:14px;}
+.result-banner .r-avatar{width:84px;height:84px;margin:0 auto 16px;border-radius:28px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;}
+.result-banner .r-name{font-size:28px;font-weight:900;letter-spacing:.06em;}
+.result-banner .r-cat{margin-top:8px;font-size:14px;opacity:.92;}
+.r-quote{margin:0 26px;padding:22px 20px;background:var(--gold-soft);border-left:3px solid var(--gold);border-radius:0 16px 16px 0;font-size:17px;font-weight:500;color:var(--ink);margin-top:24px;}
+.r-body{padding:26px 26px 10px;}
+.r-block{margin-bottom:24px;}
+.r-block h3{font-size:16px;color:var(--indigo-deep);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.r-block h3::before{content:"";width:8px;height:8px;background:var(--gold);border-radius:3px;transform:rotate(45deg);}
+.r-block p{font-size:15px;color:var(--soft);}
+.trait-list{display:flex;flex-wrap:wrap;gap:10px;}
+.trait-list span{background:var(--indigo-soft);color:var(--indigo-deep);border-radius:999px;padding:7px 14px;font-size:13.5px;}
+.egg{background:var(--paper);border:1px dashed var(--gold);border-radius:16px;padding:16px 18px;font-size:14px;color:var(--gold);}
+.bars{display:flex;flex-direction:column;gap:12px;}
+.bar-row{display:flex;align-items:center;gap:12px;}
+.bar-row .bl{flex:0 0 70px;font-size:13px;color:var(--soft);}
+.bar-row .bt{flex:1;height:9px;background:#e9ebf3;border-radius:999px;overflow:hidden;}
+.bar-row .bt i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--indigo));}
+.bar-row .bv{flex:0 0 30px;text-align:right;font-size:12px;color:var(--faint);}
+.r-note{font-size:12px;color:var(--faint);margin-top:8px;}
+.result-actions{padding:0 26px 30px;}
+.share-tip{text-align:center;font-size:12px;color:var(--faint);margin:18px 0 0;}
+
+@media (max-width:480px){
+  .hero{padding:32px 22px 26px;}
+  .hero h1{font-size:25px;}
+  .q-card{padding:24px 18px 18px;}
+  .q-title{font-size:19px;}
+  .result-banner .r-name{font-size:24px;}
+  .r-body{padding:22px 20px 8px;}
+  .result-actions{padding:0 20px 26px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="home" class="view active">
+    <div class="hero">
+      <div class="blob b1"></div><div class="blob b2"></div>
+      <div class="inner">
+        <div class="kicker">人 生 主 线 驱 动 力 测 算</div>
+        <h1>测一测<br>你的<span class="hl">人生主线任务</span></h1>
+        <p class="desc">从价值取向、动力来源、目标感、成就感来源和长期追求切入，看看你人生的核心主线更偏向哪一条。</p>
+        <div class="tag-row">
+          <span class="tag">事业成就</span><span class="tag">家庭温暖</span><span class="tag">自由体验</span>
+          <span class="tag">人际联结</span><span class="tag">自我成长</span><span class="tag">探索冒险</span><span class="tag">安稳知足</span>
+        </div>
+        <div class="meta-row">
+          <div class="m"><b>40</b><span>道情境选择题</span></div>
+          <div class="m"><b>7</b><span>类人生主线</span></div>
+          <div class="m"><b>3</b><span>分钟左右</span></div>
+        </div>
+        <button type="button" class="btn" onclick="startQuiz()">开 始 测 试</button>
+        <p class="disclaimer">本测试为趣味自我探索，不构成职业规划、人生决策或心理诊断建议。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="quiz" class="view">
+    <div class="quiz-head">
+      <span class="step" id="stepText">1 / 40</span>
+      <div class="progress"><i id="barFill"></i></div>
+    </div>
+    <div class="q-card" id="qCard">
+      <div class="q-index" id="qIndex">第 1 题</div>
+      <div class="q-title" id="qTitle"></div>
+      <div class="opts" id="opts"></div>
+    </div>
+    <div class="quiz-foot">
+      <button type="button" class="btn-back" id="btnBack" onclick="prevQ()">←</button>
+      <button type="button" class="btn" id="btnNext" onclick="nextQ()">下一题</button>
+    </div>
+  </section>
+
+  <section id="result" class="view">
+    <div class="result-card" id="resultCard"></div>
+    <div class="result-actions">
+      <button type="button" class="btn ghost" onclick="restart()">再 测 一 次</button>
+      <p class="share-tip">截图保存本页，看看你的人生主线任务。</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const DIMS = {
+  career:  {label:"事业成就"},
+  family:  {label:"家庭温暖"},
+  freedom: {label:"自由体验"},
+  relation:{label:"人际联结"},
+  growth:  {label:"自我成长"},
+  adventure:{label:"探索冒险"},
+  peace:   {label:"安稳知足"}
+};
+
+const QUESTIONS = [
+  {q:"你做一件事，最核心的动力是？", options:[
+    {t:"做出成绩、获得认可和地位", d:"career"},
+    {t:"让身边重要的人过得更好", d:"family"},
+    {t:"活得自在、不被规矩绑住", d:"freedom"},
+    {t:"和喜欢的人建立深厚关系", d:"relation"}
+  ]},
+  {q:"回顾过去，最让你有成就感的是？", options:[
+    {t:"能力变强、见识变广了", d:"growth"},
+    {t:"闯过了没去过的新领域", d:"adventure"},
+    {t:"日子安稳、心里踏实满足", d:"peace"},
+    {t:"事业上拿下了一个目标", d:"career"}
+  ]},
+  {q:"面对重大选择，你最先权衡？", options:[
+    {t:"对家庭和近况有没有影响", d:"family"},
+    {t:"能不能保留自己的自由空间", d:"freedom"},
+    {t:"能不能结识同频的人", d:"relation"},
+    {t:"对个人成长有没有帮助", d:"growth"}
+  ]},
+  {q:"你愿意为长期目标付出什么？", options:[
+    {t:"时间精力、去新地方闯一闯", d:"adventure"},
+    {t:"降低物欲、换一份安稳生活", d:"peace"},
+    {t:"持续投入、换取事业进阶", d:"career"},
+    {t:"用心经营、维系家庭关系", d:"family"}
+  ]},
+  {q:"你最看重身边哪一种关系？", options:[
+    {t:"自由自在、互不束缚的交情", d:"freedom"},
+    {t:"彼此扶持、长期往来的伙伴", d:"relation"},
+    {t:"不断学习、互相促进的关系", d:"growth"},
+    {t:"新鲜有趣、一起冒险的同伴", d:"adventure"}
+  ]},
+  {q:"面对风险，你的倾向是？", options:[
+    {t:"稳妥为先、不轻易冒进", d:"peace"},
+    {t:"值得一搏、争取事业回报", d:"career"},
+    {t:"优先保障家人不受影响", d:"family"},
+    {t:"为自由体验愿意承担风险", d:"freedom"}
+  ]},
+  {q:"你对自己的提升更在意什么？", options:[
+    {t:"人脉和影响力能不能打开", d:"relation"},
+    {t:"阅历和眼界能不能拓宽", d:"adventure"},
+    {t:"内心平和、知足常乐", d:"peace"},
+    {t:"能力和职位能不能持续上升", d:"career"}
+  ]},
+  {q:"人生里你最想体验的是？", options:[
+    {t:"把家人照顾好、阖家和睦", d:"family"},
+    {t:"随心而行、体验各种活法", d:"freedom"},
+    {t:"深度联结、被人懂得和牵挂", d:"relation"},
+    {t:"突破自我、成为更好的人", d:"growth"}
+  ]},
+  {q:"你希望未来靠什么立足？", options:[
+    {t:"事业积累和个人品牌", d:"career"},
+    {t:"稳定的家庭和生活后盾", d:"family"},
+    {t:"独立自由、不依附谁", d:"freedom"},
+    {t:"广泛而真诚的人际网络", d:"relation"}
+  ]},
+  {q:"你更愿意把精力投给？", options:[
+    {t:"学习新技能、自我迭代", d:"growth"},
+    {t:"探索陌生地方和新鲜事物", d:"adventure"},
+    {t:"打理日常、守住安稳日子", d:"peace"},
+    {t:"攻坚事业、争取更高成就", d:"career"}
+  ]},
+  {q:"你的成就感通常来自？", options:[
+    {t:"家人因我而感到幸福", d:"family"},
+    {t:"摆脱束缚、按自己意愿活", d:"freedom"},
+    {t:"和重要的人关系更紧密", d:"relation"},
+    {t:"看到自己一点点变优秀", d:"growth"}
+  ]},
+  {q:"看到别人取得成功，你？", options:[
+    {t:"羡慕并想复制他的路径", d:"adventure"},
+    {t:"知足自己的小日子就好", d:"peace"},
+    {t:"把它当成事业上的参照", d:"career"},
+    {t:"更在意自己家人是否安康", d:"family"}
+  ]},
+  {q:"你内心最渴望的状态是？", options:[
+    {t:"自在随性、不受牵绊", d:"freedom"},
+    {t:"有人懂、有人陪、有联结", d:"relation"},
+    {t:"持续成长、不断进阶", d:"growth"},
+    {t:"见多识广、阅历丰富", d:"adventure"}
+  ]},
+  {q:"你在关系中最投入的部分是？", options:[
+    {t:"安稳相伴、细水长流", d:"peace"},
+    {t:"事业上互相搭把手", d:"career"},
+    {t:"为家庭付出、不计较", d:"family"},
+    {t:"保留各自独立的空间", d:"freedom"}
+  ]},
+  {q:"你选择生活地点的依据是？", options:[
+    {t:"能拓展人脉和事业资源", d:"relation"},
+    {t:"环境能促进自我提升", d:"growth"},
+    {t:"有新鲜冒险的可能性", d:"adventure"},
+    {t:"生活安稳、压力小、宜居", d:"peace"}
+  ]},
+  {q:"你对冒险和变化的态度？", options:[
+    {t:"敢于闯荡、把变化当机会", d:"career"},
+    {t:"围绕家庭稳妥安排变动", d:"family"},
+    {t:"喜欢随机应变、不受计划限", d:"freedom"},
+    {t:"愿意为新认识的人走出去", d:"relation"}
+  ]},
+  {q:"你更在意哪一类回报？", options:[
+    {t:"内心的成长和蜕变", d:"growth"},
+    {t:"新鲜刺激的人生经历", d:"adventure"},
+    {t:"平静满足、少些波澜", d:"peace"},
+    {t:"职位、收入和社会认可", d:"career"}
+  ]},
+  {q:"你长期追求的东西更像？", options:[
+    {t:"家庭美满、亲情和睦", d:"family"},
+    {t:"自由自主、想怎么活怎么活", d:"freedom"},
+    {t:"深厚情谊、被人需要", d:"relation"},
+    {t:"自我完善、不断变强", d:"growth"}
+  ]},
+  {q:"你处理问题的出发点是？", options:[
+    {t:"能不能开拓新的可能性", d:"adventure"},
+    {t:"先稳住现状、别出乱子", d:"peace"},
+    {t:"优先解决事业上的关键障碍", d:"career"},
+    {t:"先顾及家人的感受和处境", d:"family"}
+  ]},
+  {q:"你希望被人怎样记住？", options:[
+    {t:"自由洒脱、活得不被定义", d:"freedom"},
+    {t:"重情重义、值得深交", d:"relation"},
+    {t:"不断进步、越来越出色", d:"growth"},
+    {t:"阅历丰富、敢闯敢拼", d:"adventure"}
+  ]},
+  {q:"你最容易被什么打动？", options:[
+    {t:"事业拼搏、逆袭向上的故事", d:"career"},
+    {t:"阖家团圆、彼此守护的画面", d:"family"},
+    {t:"说走就走、自由自在的生活", d:"freedom"},
+    {t:"患难与共、彼此联结的情谊", d:"relation"}
+  ]},
+  {q:"你对物质和安稳的需求？", options:[
+    {t:"靠成长换取更好的生活条件", d:"growth"},
+    {t:"靠探索尝试寻找新机会", d:"adventure"},
+    {t:"知足常乐、不追高物质", d:"peace"},
+    {t:"积累财富、奠定事业基础", d:"career"}
+  ]},
+  {q:"你给自己定目标的方式？", options:[
+    {t:"围绕家庭规划长期安排", d:"family"},
+    {t:"不设固定目标、随心走", d:"freedom"},
+    {t:"维护和拓展自己的圈子", d:"relation"},
+    {t:"定能力提升的阶段性计划", d:"growth"}
+  ]},
+  {q:"你在群体里最看重什么？", options:[
+    {t:"能不能一起冒险、尝试新事", d:"adventure"},
+    {t:"氛围安稳、大家相安无事", d:"peace"},
+    {t:"在群体中争取地位和成绩", d:"career"},
+    {t:"群体里有没有值得交的人", d:"relation"}
+  ]},
+  {q:"面对一个未知领域，你的心态？", options:[
+    {t:"先评估风险、求稳为主", d:"peace"},
+    {t:"当成事业拓展的新方向", d:"career"},
+    {t:"先看家人是否支持", d:"family"},
+    {t:"只要自由就愿意去试", d:"freedom"}
+  ]},
+  {q:"你心里最“输不起”的是？", options:[
+    {t:"错过成长和提升的机会", d:"growth"},
+    {t:"错过冒险和见识的机会", d:"adventure"},
+    {t:"失去安稳平和的生活", d:"peace"},
+    {t:"事业上被人比下去", d:"career"}
+  ]},
+  {q:"你更喜欢的人生节奏？", options:[
+    {t:"家庭日常、温情慢慢过", d:"family"},
+    {t:"随性漫游、节奏自己定", d:"freedom"},
+    {t:"往来交际、关系越走越近", d:"relation"},
+    {t:"循序渐进、持续自我升级", d:"growth"}
+  ]},
+  {q:"你衡量一件事值不值得的标准？", options:[
+    {t:"能不能带来新鲜体验", d:"adventure"},
+    {t:"能不能让生活更安稳踏实", d:"peace"},
+    {t:"有没有事业上的收益", d:"career"},
+    {t:"对家人是否有好处", d:"family"}
+  ]},
+  {q:"你最放不下的人或事是？", options:[
+    {t:"自己想做却没做成的事", d:"freedom"},
+    {t:"身边那些重要的朋友", d:"relation"},
+    {t:"还没完成的自我提升", d:"growth"},
+    {t:"还没去过的远方", d:"adventure"}
+  ]},
+  {q:"你愿意为自由放弃什么？", options:[
+    {t:"安稳的物质保障也在所不惜", d:"peace"},
+    {t:"部分事业上的稳定机会", d:"career"},
+    {t:"对家庭的过度捆绑和期待", d:"family"},
+    {t:"刻意维系的无效社交", d:"relation"}
+  ]},
+  {q:"你对自己成长的期待？", options:[
+    {t:"成为事业上更有分量的人", d:"career"},
+    {t:"成为更成熟顾家的人", d:"family"},
+    {t:"成为更独立自由的人", d:"freedom"},
+    {t:"成为更会爱人、更懂人的人", d:"relation"}
+  ]},
+  {q:"你在低谷时靠什么撑住？", options:[
+    {t:"相信自己还能再变强", d:"growth"},
+    {t:"出去走走、换个环境透气", d:"adventure"},
+    {t:"守住小日子、等风过去", d:"peace"},
+    {t:"咬牙把事业难关闯过去", d:"career"}
+  ]},
+  {q:"你向往的人生里程碑是？", options:[
+    {t:"家庭美满、安家立业", d:"family"},
+    {t:"活成自己想要的样子", d:"freedom"},
+    {t:"拥有一群真心相交的人", d:"relation"},
+    {t:"能力和境界都上一个台阶", d:"growth"}
+  ]},
+  {q:"你面对家庭责任的态度？", options:[
+    {t:"主动探索、开拓新出路", d:"adventure"},
+    {t:"低调安稳、把家守好", d:"peace"},
+    {t:"扛起责任、争取事业成就", d:"career"},
+    {t:"为家人付出、觉得值得", d:"family"}
+  ]},
+  {q:"你更享受哪一类挑战？", options:[
+    {t:"自由命题、自己定规则的挑战", d:"freedom"},
+    {t:"需要协作、与人打交道的挑战", d:"relation"},
+    {t:"能提升能力的学习型挑战", d:"growth"},
+    {t:"未知新鲜、有冒险感的挑战", d:"adventure"}
+  ]},
+  {q:"你对功成名就的看法？", options:[
+    {t:"平淡知足、不追虚名", d:"peace"},
+    {t:"事业有成是重要目标", d:"career"},
+    {t:"家人过得好比名声重要", d:"family"},
+    {t:"自由比功成名就更珍贵", d:"freedom"}
+  ]},
+  {q:"你做事最不能违背的是？", options:[
+    {t:"内心的成长方向", d:"growth"},
+    {t:"想要冒险探索的本心", d:"adventure"},
+    {t:"安稳平和的生活底线", d:"peace"},
+    {t:"事业上的诚信和担当", d:"career"}
+  ]},
+  {q:"你理想中的社交版图？", options:[
+    {t:"家人紧密围绕、亲情为核心", d:"family"},
+    {t:"圈子自由、来去不刻意", d:"freedom"},
+    {t:"知己众多、彼此联结深厚", d:"relation"},
+    {t:"人脉广泛、助力事业发展", d:"career"}
+  ]},
+  {q:"你骨子里想成为怎样的人？", options:[
+    {t:"阅历丰富、敢闯世界的人", d:"adventure"},
+    {t:"知足平和、内心安定的人", d:"peace"},
+    {t:"事业有成、被人认可的人", d:"career"},
+    {t:"温暖顾家、被家人依赖的人", d:"family"}
+  ]},
+  {q:"如果人生是一场游戏，你的主线任务是？", options:[
+    {t:"结识并守护重要的人", d:"relation"},
+    {t:"不断升级、解锁自我潜能", d:"growth"},
+    {t:"走遍地图、探索未知世界", d:"adventure"},
+    {t:"经营好自己的安稳小世界", d:"peace"}
+  ]}
+];
+
+const PERSONAS = {
+  career:{
+    name:"事业成就线", title:"攻坚攀登者", avatar:"业",
+    traits:["目标导向","上进要强","追求认可","务实拼搏"],
+    reason:"你的人生主线围绕事业成就展开：你看重成绩、地位和外界认可，愿意为长期目标投入精力，把挑战当成向上的台阶。在事业和能力的持续进阶中，你能获得最实在的成就感。",
+    scenes:["需要攻坚突破的事业场景","能积累履历和声望的平台","目标明确、可衡量成果的环境","愿意并肩打拼的同行者"],
+    careers:["职业发展类方向","专业晋升型岗位","目标导向的长期角色"],
+    hidden:"你的隐藏优势是「野心与执行力」——你有明确的向上动力，也愿意为目标付出，这种争取成就的劲头会推着你不断拿到结果。",
+    egg:"彩蛋：闲下来没进展，你反而会觉得不安。",
+    quote:"“我想要的，靠自己一步步挣到手。”",
+    banner:"linear-gradient(160deg,#6a78c9,#46529a)"
+  },
+  family:{
+    name:"家庭温暖线", title:"守护家人者", avatar:"家",
+    traits:["顾家重情","体贴付出","重视亲情","温暖可靠"],
+    reason:"你的人生主线是家庭温暖：你把身边重要的人放在优先位置，愿意为家人付出和安排，看着家人幸福就是你最大的动力。和睦安稳的家庭关系，是你人生最踏实的后盾。",
+    scenes:["围绕家人规划的生活安排","需要照顾和担当的家庭场景","温情和睦的相处氛围","愿意共同经营小家的伴侣"],
+    careers:["家庭经营类方向","责任担当型岗位","温暖可靠的支持角色"],
+    hidden:"你的隐藏优势是「付出与责任感」——你真心为家人着想、不计较得失，这种顾家的温暖会成为身边人最安心的依靠。",
+    egg:"彩蛋：家人一句关心，比外人的夸奖更让你安心。",
+    quote:"“我努力的意义，是让家人过得更好。”",
+    banner:"linear-gradient(160deg,#d98f7a,#a85f48)"
+  },
+  freedom:{
+    name:"自由体验线", title:"自在漫游者", avatar:"由",
+    traits:["追求自由","不被定义","随性自主","体验至上"],
+    reason:"你的人生主线是自由体验：你不愿被规矩、身份和稳定绑死，看重按自己意愿生活的权利，愿意为自在和各种活法承担代价。摆脱束缚、随心而行，是你最核心的人生追求。",
+    scenes:["可自主安排的生活节奏","不被计划框死的环境","尊重个人选择的关系","灵活多变的体验型场景"],
+    careers:["自主创作品类方向","灵活自由型岗位","不被规则束缚的角色"],
+    hidden:"你的隐藏优势是「独立与洒脱」——你不依附谁、不怕改变方向，这种对自由的坚持让你始终活得舒展、不被定义。",
+    egg:"彩蛋：计划写得越满，你越想偷偷改道。",
+    quote:"“人生苦短，先保证自己活得自在。”",
+    banner:"linear-gradient(160deg,#7fb0a8,#4f857d)"
+  },
+  relation:{
+    name:"人际联结线", title:"深交联结者", avatar:"缘",
+    traits:["重情重义","善于交心","珍视情谊","被人需要"],
+    reason:"你的人生主线是人际联结：你渴望被懂得、被牵挂，愿意投入时间经营深厚关系，在彼此扶持和真诚往来中获得力量。对的人、深的情，是你人生很重要的抓手。",
+    scenes:["需要真诚往来的社交场景","彼此扶持的伴侣与好友","深度交流的相处氛围","连接他人的团队环境"],
+    careers:["人际沟通类方向","关系维护型岗位","真诚联结的支持角色"],
+    hidden:"你的隐藏优势是「共情与联结力」——你能与人建立真诚深厚的关系，这种重情重义会让你身边留下值得深交的人。",
+    egg:"彩蛋：谁真心待你，你就愿意掏心回报。",
+    quote:"“被人惦记、也惦记着人，就是幸福。”",
+    banner:"linear-gradient(160deg,#c98fb0,#8a6286)"
+  },
+  growth:{
+    name:"自我成长线", title:"进阶修炼者", avatar:"长",
+    traits:["持续学习","自我迭代","追求蜕变","内省上进"],
+    reason:"你的人生主线是自我成长：你最在意能力、认知和境界的提升，愿意不断学习、复盘和突破，把人生当成一场自我完善的修炼。看到自己一点点变优秀，是你最持久的动力。",
+    scenes:["能持续学习提升的环境","需要钻研和精进的任务","可复盘成长的节奏","互相促进的同行关系"],
+    careers:["学习成长类方向","精进专业型岗位","自我驱动的修炼角色"],
+    hidden:"你的隐藏优势是「内省与韧性」——你能看见自己的不足并坚持改进，这种持续迭代的劲头，会让你慢慢和过去拉开差距。",
+    egg:"彩蛋：每隔一段时间，你就想换个更好的状态。",
+    quote:"“最重要的关卡，是和昨天的自己比。”",
+    banner:"linear-gradient(160deg,#8a9ac9,#556a9a)"
+  },
+  adventure:{
+    name:"探索冒险线", title:"远方开拓者", avatar:"探",
+    traits:["好奇敢闯","热爱新鲜","阅历丰富","不甘平淡"],
+    reason:"你的人生主线是探索冒险：你对未知和新鲜充满好奇，愿意走出熟悉圈子，去没去过的地方、试没试过的事。阅历和见地的拓宽，是你人生最想要的奖励。",
+    scenes:["需要尝试新领域的场景","变化多端的开放环境","可结伴探索的关系","新鲜刺激的体验型任务"],
+    careers:["开拓探索类方向","体验拓展型岗位","敢闯敢拼的先锋角色"],
+    hidden:"你的隐藏优势是「勇气与好奇心」——你敢迈出熟悉的安全区，这种探索欲会带你看到更多别人没见过的风景。",
+    egg:"彩蛋：看到没去过的地方，你就忍不住想出发。",
+    quote:"“世界那么大，我想亲自去看看。”",
+    banner:"linear-gradient(160deg,#d9a45f,#a87530)"
+  },
+  peace:{
+    name:"安稳知足线", title:"静好守成者", avatar:"安",
+    traits:["知足常乐","心态平和","安稳踏实","淡泊从容"],
+    reason:"你的人生主线是安稳知足：你不追高风险和虚名，看重内心的平静与生活的踏实，在平淡日常里找到满足感。守住一份安稳平和的日子，就是你心目中理想的人生状态。",
+    scenes:["压力小、节奏稳的生活环境","规律熟悉的日常秩序","平和不折腾的关系氛围","低物欲、重内心的生活方式"],
+    careers:["稳定持家类方向","平和踏实型岗位","知足从容的长期角色"],
+    hidden:"你的隐藏优势是「定力与知足」——你不被外界欲望裹挟，能在安稳中感到满足，这份平和是很珍贵的内心底气。",
+    egg:"彩蛋：平淡日子里的小确幸，最能让你安心。",
+    quote:"“不求大富大贵，安稳知足就很好。”",
+    banner:"linear-gradient(160deg,#9aa48a,#66704f)"
+  }
+};
+
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+const $ = id => document.getElementById(id);
+
+function showView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  $(name).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function startQuiz(){ current=0; answers=new Array(QUESTIONS.length).fill(null); showView("quiz"); renderQ(false); }
+function renderQ(animate=true){
+  const q=QUESTIONS[current];
+  $("stepText").textContent=(current+1)+" / "+QUESTIONS.length;
+  $("barFill").style.width=(current/QUESTIONS.length*100)+"%";
+  $("qIndex").textContent="第 "+(current+1)+" 题";
+  $("qTitle").textContent=q.q;
+  const box=$("opts"); box.innerHTML="";
+  const letters=["A","B","C","D"];
+  q.options.forEach((op,i)=>{
+    const div=document.createElement("div");
+    div.className="opt"+(answers[current]===i?" selected":"");
+    div.innerHTML=`<div class="badge">${letters[i]}</div><div class="txt">${op.t}</div>`;
+    div.onclick=()=>selectOption(i);
+    box.appendChild(div);
+  });
+  $("btnNext").textContent=current===QUESTIONS.length-1?"查看结果":"下一题";
+  $("btnBack").style.visibility=current===0?"hidden":"visible";
+  if(animate){const card=$("qCard");card.classList.remove("enter");void card.offsetWidth;card.classList.add("enter");}
+}
+function selectOption(i){ answers[current]=i; [...$("opts").children].forEach((el,idx)=>el.classList.toggle("selected",idx===i)); }
+function nextQ(){
+  if(answers[current]===null){ $("qCard").animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:300}); return; }
+  if(current<QUESTIONS.length-1){current++;renderQ();}else{finish();}
+}
+function prevQ(){ if(current>0){current--;renderQ();} }
+
+function calcScores(){
+  const scores={}; Object.keys(DIMS).forEach(k=>scores[k]=0);
+  answers.forEach((ans,qi)=>{ if(ans===null)return; scores[QUESTIONS[qi].options[ans].d]+=3; });
+  return scores;
+}
+function pickPersona(scores){ const order=Object.keys(PERSONAS);let best=order[0]; order.forEach(k=>{if(scores[k]>scores[best])best=k;}); return best; }
+function finish(){ const scores=calcScores(); renderResult(pickPersona(scores),scores); showView("result"); }
+function renderResult(key,scores){
+  const p=PERSONAS[key]; const max=Math.max(1,...Object.values(scores));
+  const bars=Object.keys(DIMS).map(k=>{const w=Math.round(scores[k]/max*100);return `<div class="bar-row"><div class="bl">${DIMS[k].label}</div><div class="bt"><i style="width:${w}%"></i></div><div class="bv">${scores[k]}</div></div>`;}).join("");
+  $("resultCard").innerHTML=`
+    <div class="result-banner" style="background:${p.banner}">
+      <div class="r-avatar">${p.avatar}</div>
+      <div class="r-kicker">你 的 人 生 主 线 任 务</div>
+      <div class="r-name">${p.name}</div>
+      <div class="r-cat">${p.title} · 与你高度契合</div>
+    </div>
+    <div class="r-quote">${p.quote}</div>
+    <div class="r-body">
+      <div class="r-block"><h3>主线画像</h3><div class="trait-list">${p.traits.map(t=>`<span>${t}</span>`).join("")}</div></div>
+      <div class="r-block"><h3>主线定位与理由</h3><p>${p.reason}</p></div>
+      <div class="r-block"><h3>适合的方向场景</h3><div class="trait-list">${p.scenes.map(t=>`<span>${t}</span>`).join("")}</div></div>
+      <div class="r-block"><h3>发挥方向参考</h3><div class="trait-list">${p.careers.map(t=>`<span>${t}</span>`).join("")}</div><p class="r-note">* 主线类型仅为趣味联想，不构成职业规划或人生决策建议。</p></div>
+      <div class="r-block"><h3>隐藏优势</h3><p>${p.hidden}</p></div>
+      <div class="r-block"><h3>趣味彩蛋</h3><div class="egg">${p.egg}</div></div>
+      <div class="r-block"><h3>你的七维画像</h3><div class="bars">${bars}</div></div>
+    </div>`;
+}
+function restart(){ showView("home"); }
+if(QUESTIONS.length!==40) console.warn("题目数量为 "+QUESTIONS.length+"，预期 40");
+</script>
+</body>
+</html>
